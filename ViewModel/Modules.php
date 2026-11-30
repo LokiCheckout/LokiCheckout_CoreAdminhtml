@@ -43,11 +43,8 @@ class Modules implements ArgumentInterface
         $modules = [];
         foreach ($this->moduleListLoader->load() as $module) {
             $moduleName = $module['name'];
-            $isLokiCheckoutRegistered = $this->lokiCheckoutModules->hasModule(
-                $moduleName
-            );
             if (false === str_starts_with($moduleName, 'Loki')
-                && false === $isLokiCheckoutRegistered
+                && false === $this->lokiCheckoutModules->seemsModule($moduleName)
             ) {
                 continue;
             }
@@ -195,6 +192,6 @@ class Modules implements ArgumentInterface
 
     private function isCommit(string $version): bool
     {
-        return (bool)preg_match('/^[0-9a-f]{40}$/', $version);
+        return (bool)preg_match('/^[0-9a-f]{40}([0-9a-f]{24})?$/', $version);
     }
 }

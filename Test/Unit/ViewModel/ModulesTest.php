@@ -38,6 +38,9 @@ class ModulesTest extends TestCase
         $lokiCheckoutModules = $this->createStub(LokiCheckoutModules::class);
         $lokiCheckoutModules->method('hasModule')
             ->willReturnCallback(fn (string $moduleName) => $moduleName === 'Vendor_Registered');
+        $lokiCheckoutModules->method('seemsModule')
+            ->willReturnCallback(fn (string $moduleName) => $moduleName === 'Vendor_Registered'
+                || str_contains($moduleName, 'LokiCheckout'));
 
         $composerPackageFactory = $this->createStub(ComposerPackageFactory::class);
         $composerPackageFactory->method('createByModuleName')
@@ -64,10 +67,17 @@ class ModulesTest extends TestCase
             $this->createStub(ModuleManager::class)
         );
 
-        $this->assertCount(4, $modules->getModules());
+        $this->assertCount(5, $modules->getModules());
         $this->assertSame(
-            ['LokiCheckout_Foo', 'Loki_Bar', 'LokiTheme_LumaComponents', 'Vendor_Registered'],
-            $createdModuleNames
+            [
+                'LokiCheckout_Foo',
+                'Loki_Bar',
+                'LokiTheme_LumaComponents',
+                'Vendor_Registered',
+                'Vendor_LokiCheckoutIntegration',
+            ],
+            $createdModuleNames,
+            'The overview lists the same modules as the ModulesEnabled system check'
         );
     }
 
@@ -177,6 +187,12 @@ class ModulesTest extends TestCase
             'release version' => [false, '0123456789abcdef', '1.2.3', '1.2.3'],
             'unknown version' => [false, '', '', 'unknown'],
             'release version, latest is a commit' => [false, '', '0123456789abcdef0123456789abcdef01234567', '01234567'],
+            'release version, latest is a SHA-256 commit' => [
+                false,
+                '',
+                '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef',
+                '01234567',
+            ],
         ];
     }
 
