@@ -15,6 +15,7 @@ use Magento\Framework\FlagManager;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use Magento\TestFramework\Fixture\DbIsolation;
 use Magento\TestFramework\Helper\Bootstrap;
+use Magento\TestFramework\ObjectManager as TestObjectManager;
 use PHPUnit\Framework\TestCase;
 
 class MajorVersionCheckTest extends TestCase
@@ -23,6 +24,7 @@ class MajorVersionCheckTest extends TestCase
 
     protected function setUp(): void
     {
+        /** @var TestObjectManager $objectManager */
         $objectManager = Bootstrap::getObjectManager();
         $objectManager->addSharedInstance(new ComposerApiStub(), ComposerApi::class);
         $objectManager->addSharedInstance(new ComposerLockStub(), ComposerLock::class);
@@ -30,6 +32,7 @@ class MajorVersionCheckTest extends TestCase
 
     protected function tearDown(): void
     {
+        /** @var TestObjectManager $objectManager */
         $objectManager = Bootstrap::getObjectManager();
         $objectManager->removeSharedInstance(ComposerApi::class);
         $objectManager->removeSharedInstance(ComposerLock::class);

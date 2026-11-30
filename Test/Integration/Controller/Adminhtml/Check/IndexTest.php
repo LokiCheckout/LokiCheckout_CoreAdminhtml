@@ -65,10 +65,14 @@ class IndexTest extends AbstractBackendController
 
     public function testPostIsRejected(): void
     {
-        $this->getRequest()->setMethod(HttpRequest::METHOD_POST);
+        /** @var HttpRequest $request */
+        $request = $this->getRequest();
+        $request->setMethod(HttpRequest::METHOD_POST);
         $this->dispatch($this->uri);
 
-        $this->assertSame(404, $this->getResponse()->getHttpResponseCode());
+        /** @var HttpResponse $response */
+        $response = $this->getResponse();
+        $this->assertSame(404, $response->getHttpResponseCode());
     }
 
     #[AppIsolation(true)]
