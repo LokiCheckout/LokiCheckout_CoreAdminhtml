@@ -97,7 +97,7 @@ $majorVersionUpdates = $modulesViewModel->getMajorVersionUpdates();
                         <?php if ($module->isEnabled()): ?>
                             <span class="<?= $escaper->escapeHtml($css('module-status module-status-notice', 'status-notice')) ?>"><?= $escaper->escapeHtml(__('Enabled')) ?></span>
                         <?php else: ?>
-                            <span class="<?= $escaper->escapeHtml($css('module-status module-status-error', 'status-warning')) ?>"><?= $escaper->escapeHtml(__('Disabled')) ?></span>
+                            <span class="<?= $escaper->escapeHtml($css('module-status module-status-error', 'status-error')) ?>"><?= $escaper->escapeHtml(__('Disabled')) ?></span>
                         <?php endif; ?>
                     </div>
                 </td>

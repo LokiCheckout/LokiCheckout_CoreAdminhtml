@@ -5,8 +5,13 @@ namespace LokiCheckout\CoreAdminhtml\Test\Integration\Controller\Adminhtml\Modul
 use LokiCheckout\Core\Util\Composer\ComposerApi;
 use LokiCheckout\CoreAdminhtml\Test\Integration\Stub\ComposerApiStub;
 use LokiCheckout\CoreAdminhtml\Test\Integration\Stub\FailingComposerApiStub;
+use LokiCheckout\CoreAdminhtml\Test\Integration\Stub\ModulesWithOutdatedDisabledModule;
+use LokiCheckout\CoreAdminhtml\Test\Integration\Stub\OutdatedDisabledModuleStub;
+use LokiCheckout\CoreAdminhtml\ViewModel\Modules;
+use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\App\Response\Http as HttpResponse;
 use Magento\TestFramework\Fixture\AppArea;
+use Magento\TestFramework\Fixture\AppIsolation;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use Magento\TestFramework\TestCase\AbstractBackendController;
 
@@ -80,6 +85,47 @@ class IndexTest extends AbstractBackendController
         $this->assertStringContainsString('unknown', $body);
     }
 
+    #[AppIsolation(true)]
+    public function testMajorVersionMismatchIsShown(): void
+    {
+        $this->useModulesWithOutdatedDisabledModule();
+        $this->dispatch($this->uri);
+
+        /** @var HttpResponse $response */
+        $response = $this->getResponse();
+        $body = (string)$response->getBody();
+        $this->assertStringContainsString('loki-checkout-modules__major-version-warning', $body);
+        $this->assertMatchesRegularExpression(
+            '/1 module\(s\) have a different major version[^<]*' . OutdatedDisabledModuleStub::MODULE_NAME . '/',
+            $body
+        );
+        $this->assertStringContainsString('loki-checkout-modules__major-warning', $body);
+        $this->assertStringContainsString('Major version differs from latest (1.0.0 → 2.0.0)', $body);
+        $this->assertMatchesRegularExpression('/module-status-error"[^>]*>\s*2\.0\.0\s*</', $body);
+    }
+
+    #[AppIsolation(true)]
+    public function testDisabledStatusUsesErrorScope(): void
+    {
+        $this->useModulesWithOutdatedDisabledModule();
+        $this->dispatch($this->uri);
+
+        /** @var HttpResponse $response */
+        $response = $this->getResponse();
+        $this->assertMatchesRegularExpression(
+            '/class="(?=[^"]*\bmodule-status-error\b)(?=[^"]*__status-error\b)[^"]*">Disabled</',
+            (string)$response->getBody()
+        );
+    }
+
+    public function testPostIsRejected(): void
+    {
+        $this->getRequest()->setMethod(HttpRequest::METHOD_POST);
+        $this->dispatch($this->uri);
+
+        $this->assertSame(404, $this->getResponse()->getHttpResponseCode());
+    }
+
     public function testCssScopesAreMeaningful(): void
     {
         $this->dispatch($this->uri);
@@ -95,5 +141,12 @@ class IndexTest extends AbstractBackendController
                 'Missing CSS scope "' . $scope . '"'
             );
         }
+    }
+
+    private function useModulesWithOutdatedDisabledModule(): void
+    {
+        $this->_objectManager->configure([
+            'preferences' => [Modules::class => ModulesWithOutdatedDisabledModule::class],
+        ]);
     }
 }
