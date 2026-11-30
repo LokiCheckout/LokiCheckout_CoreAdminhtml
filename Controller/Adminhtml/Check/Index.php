@@ -5,9 +5,10 @@ namespace LokiCheckout\CoreAdminhtml\Controller\Adminhtml\Check;
 
 use Magento\Backend\App\Action;
 use Magento\Backend\App\Action\Context;
+use Magento\Framework\App\Action\HttpGetActionInterface;
 use Magento\Framework\View\Result\PageFactory as ResultPageFactory;
 
-class Index extends Action
+class Index extends Action implements HttpGetActionInterface
 {
     const ADMIN_RESOURCE = 'LokiCheckout_CoreAdminhtml::check';
 

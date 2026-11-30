@@ -5,6 +5,7 @@ namespace LokiCheckout\CoreAdminhtml\Test\Integration\Controller\Adminhtml\Check
 use LokiCheckout\CoreAdminhtml\Test\Integration\Stub\FailingSystemCheckStub;
 use LokiCheckout\CoreAdminhtml\Test\Integration\Stub\SystemCheckCollectionWithFailingCheck;
 use LokiCheckout\CoreAdminhtml\ViewModel\SystemCheckCollection;
+use Magento\Framework\App\Request\Http as HttpRequest;
 use Magento\Framework\App\Response\Http as HttpResponse;
 use Magento\TestFramework\Fixture\AppIsolation;
 use Magento\TestFramework\Fixture\AppArea;
@@ -60,6 +61,14 @@ class IndexTest extends AbstractBackendController
             '/system-check-notice">\s*3\s*</',
             (string)$response->getBody()
         );
+    }
+
+    public function testPostIsRejected(): void
+    {
+        $this->getRequest()->setMethod(HttpRequest::METHOD_POST);
+        $this->dispatch($this->uri);
+
+        $this->assertSame(404, $this->getResponse()->getHttpResponseCode());
     }
 
     #[AppIsolation(true)]
