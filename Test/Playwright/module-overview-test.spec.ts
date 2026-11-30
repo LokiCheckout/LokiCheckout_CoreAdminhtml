@@ -75,6 +75,29 @@ test.describe('LokiCheckout_CoreAdminhtml module overview', () => {
             await expect(badge).not.toHaveText(/[0-9a-f]{40}/);
         });
 
+        test(`marks the module status as notice or error (${theme.name})`, async ({page}) => {
+            await configureWithTheme(page, withTheme(config, theme));
+            await new AdminLogin(page).login();
+
+            const moduleOverviewPage = new ModuleOverviewPage(page);
+            await moduleOverviewPage.open();
+
+            const statusBadges = moduleOverviewPage.getRows().locator('td:nth-child(2) .module-status');
+            await expect(statusBadges).toHaveCount(await moduleOverviewPage.getRows().count());
+
+            const enabledBadges = statusBadges.filter({hasText: /^\s*Enabled\s*$/});
+            expect(await enabledBadges.count()).toBeGreaterThan(0);
+            for (const badge of await enabledBadges.all()) {
+                await expect(badge).toHaveClass(/(^|\s)module-status-notice(\s|$)/);
+                await expect(badge).toHaveClass(/__status-notice(\s|$)/);
+            }
+
+            for (const badge of await statusBadges.filter({hasText: /^\s*Disabled\s*$/}).all()) {
+                await expect(badge).toHaveClass(/(^|\s)module-status-error(\s|$)/);
+                await expect(badge).toHaveClass(/__status-error(\s|$)/);
+            }
+        });
+
         test(`hides the registration column by default (${theme.name})`, async ({page}) => {
             await configureWithTheme(page, withTheme(config, theme));
             await new AdminLogin(page).login();

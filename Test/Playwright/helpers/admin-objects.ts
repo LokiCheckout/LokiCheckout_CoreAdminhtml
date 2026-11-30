@@ -127,6 +127,53 @@ export class SystemCheckPage {
     }
 }
 
+export class ModuleOverviewConfigPage {
+    constructor(private readonly page: Page) {
+    }
+
+    async open() {
+        await this.page.goto('/' + adminPath + '/admin/system_config/edit/section/loki_checkout/');
+        await dismissAdminPopups(this.page);
+        await this.expandGroup();
+    }
+
+    async expandGroup() {
+        const head = this.page.locator('#loki_checkout_module_overview-head');
+        await expect(head).toBeVisible();
+
+        // The fieldset remembers its state and toggles asynchronously, so retry until it is open
+        await expect(async () => {
+            if (!await this.getField('show_registered').isVisible()) {
+                await head.click();
+            }
+
+            await expect(this.getField('show_registered')).toBeVisible({timeout: 2000});
+        }).toPass({timeout: 20000});
+    }
+
+    getField(fieldId: string): Locator {
+        return this.page.locator('#loki_checkout_module_overview_' + fieldId);
+    }
+
+    getRow(fieldId: string): Locator {
+        return this.page.locator('#row_loki_checkout_module_overview_' + fieldId);
+    }
+
+    async setValue(fieldId: string, value: string) {
+        const inherit = this.page.locator('#loki_checkout_module_overview_' + fieldId + '_inherit');
+        if (await inherit.count() > 0 && await inherit.isChecked()) {
+            await inherit.uncheck();
+        }
+
+        await this.getField(fieldId).selectOption(value);
+    }
+
+    async save() {
+        await this.page.locator('#save').click();
+        await expect(this.page.locator('.message-success')).toContainText('You saved the configuration.');
+    }
+}
+
 export class ModuleOverviewPage {
     constructor(private readonly page: Page) {
     }

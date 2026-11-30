@@ -91,6 +91,37 @@ test.describe('LokiCheckout_CoreAdminhtml system check', () => {
             await expect(systemCheckPage.getValue(label)).toHaveClass(/system-check-notice/);
         });
 
+        test(`lists the dependencies of Loki modules (${theme.name})`, async ({page}) => {
+            await configureWithTheme(page, withTheme(config, theme));
+            await new AdminLogin(page).login();
+
+            const systemCheckPage = new SystemCheckPage(page);
+            await systemCheckPage.open();
+
+            const checkoutRow = systemCheckPage.getRow('Magento_Checkout');
+            await expect(checkoutRow).toHaveCount(1);
+            await expect(checkoutRow.locator('.system-check')).toHaveText('Enabled');
+            await expect(checkoutRow.locator('.system-check')).toHaveClass(/system-check-notice/);
+            await expect(checkoutRow).toContainText('The following modules depend on module Magento_Checkout to be enabled');
+            await expect(checkoutRow).toContainText('LokiCheckout_Core');
+        });
+
+        test(`lists the developer modules (${theme.name})`, async ({page}) => {
+            await configureWithTheme(page, withTheme(config, theme));
+            await new AdminLogin(page).login();
+
+            const systemCheckPage = new SystemCheckPage(page);
+            await systemCheckPage.open();
+
+            for (const devModule of ['LokiCheckout_DevTools', 'Loki_Debugger', 'LokiCheckout_FunctionalTests']) {
+                const row = systemCheckPage.getRow(devModule)
+                    .filter({hasText: 'This module should only be enabled in the Developer Mode'});
+                await expect(row).toHaveCount(1);
+                await expect(row.locator('.system-check')).toHaveText(/^\s*(Enabled|Disabled)\s*$/);
+                await expect(row.locator('.system-check')).toHaveClass(/system-check-(notice|error)/);
+            }
+        });
+
         test(`links address lines to the customer configuration (${theme.name})`, async ({page}) => {
             await configureWithTheme(page, withTheme(config, theme));
             await new AdminLogin(page).login();
