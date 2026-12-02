@@ -1,5 +1,6 @@
 import {test, expect} from '@loki/test';
-import config, {cspReportOnlyConfig, invalidConfig, themes, withTheme} from './config/config';
+import config, {invalidConfig, themes, withTheme} from './config/config';
+import {execFileSync} from 'node:child_process';
 import {AdminLogin, SystemCheckPage, configureWithTheme} from './helpers/admin-objects';
 
 test.describe('LokiCheckout_CoreAdminhtml system check', () => {
@@ -75,20 +76,33 @@ test.describe('LokiCheckout_CoreAdminhtml system check', () => {
         test(`marks CSP report-only mode as warning (${theme.name})`, async ({page}) => {
             const label = 'csp/mode/storefront_checkout_index_index/report_only';
 
-            await configureWithTheme(page, withTheme(cspReportOnlyConfig, theme));
+            await configureWithTheme(page, withTheme(config, theme));
             await new AdminLogin(page).login();
 
             const systemCheckPage = new SystemCheckPage(page);
-            await systemCheckPage.open();
+            const root = process.env.MAGENTO_ROOT || '/tmp/magento';
+            const container = process.env.PHP_CONTAINER;
+            const fixture = (...args: string[]) => {
+                const script = 'vendor/loki-checkout/magento2-core-adminhtml/Test/Playwright/helpers/csp-mode.php';
+                return container
+                    ? execFileSync('docker', ['exec', '-u', 'root', '-w', root, container, 'php', script, ...args], {encoding: 'utf8'})
+                    : execFileSync('php', [script, ...args], {cwd: root, encoding: 'utf8'});
+            };
+            const original = JSON.parse(fixture());
+            try {
+                fixture('1');
+                await systemCheckPage.open();
+                await expect(systemCheckPage.getValue(label)).toHaveText('1');
+                await expect(systemCheckPage.getValue(label)).toHaveClass(/system-check-warning/);
+                await expect(systemCheckPage.getRow(label)).toContainText('CSP Strict Mode');
 
-            await expect(systemCheckPage.getValue(label)).toHaveText('1');
-            await expect(systemCheckPage.getValue(label)).toHaveClass(/system-check-warning/);
-            await expect(systemCheckPage.getRow(label)).toContainText('CSP Strict Mode');
-
-            await configureWithTheme(page, withTheme(config, theme));
-            await systemCheckPage.open();
-            await expect(systemCheckPage.getValue(label)).toHaveText('0');
-            await expect(systemCheckPage.getValue(label)).toHaveClass(/system-check-notice/);
+                fixture('0');
+                await systemCheckPage.open();
+                await expect(systemCheckPage.getValue(label)).toHaveText('0');
+                await expect(systemCheckPage.getValue(label)).toHaveClass(/system-check-notice/);
+            } finally {
+                fixture(original ?? '--delete');
+            }
         });
 
         test(`lists the dependencies of Loki modules (${theme.name})`, async ({page}) => {
