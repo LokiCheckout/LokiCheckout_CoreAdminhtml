@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.16] - 02 December 2026
+### Fixed
+- Include modules such as `Vendor_LokiCheckoutFoo` in Module Overview, matching the System Check list.
+- Shorten SHA-256 commit IDs in Module Overview, just like SHA-1 IDs.
+- Use error styling for disabled module badges in Module Overview.
+- Accept only GET requests on the Module Overview and System Check admin pages.
+
 ## [1.0.15] - 16 November 2026
 ### Added
 - Show major version updates on Module Overview when AdminNotification is disabled
