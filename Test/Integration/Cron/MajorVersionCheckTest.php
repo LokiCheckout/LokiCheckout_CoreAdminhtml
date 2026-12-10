@@ -12,6 +12,7 @@ use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\App\ObjectManager;
 use Magento\Framework\App\ResourceConnection;
 use Magento\Framework\FlagManager;
+use Magento\Store\Model\ScopeInterface;
 use Magento\TestFramework\Fixture\Config as ConfigFixture;
 use Magento\TestFramework\Fixture\DbIsolation;
 use Magento\TestFramework\Helper\Bootstrap;
@@ -51,11 +52,12 @@ class MajorVersionCheckTest extends TestCase
     public function testCheckIsEnabledByDefault(): void
     {
         $scopeConfig = ObjectManager::getInstance()->get(ScopeConfigInterface::class);
-        $this->assertSame('1', (string)$scopeConfig->getValue(MajorVersionCheck::CONFIG_PATH));
+        $this->assertSame('1', (string)$scopeConfig->getValue(MajorVersionCheck::CONFIG_PATH, ScopeInterface::SCOPE_STORE));
     }
 
     #[DbIsolation(true)]
     #[ConfigFixture(MajorVersionCheck::CONFIG_PATH, '1', 'default')]
+    #[ConfigFixture(MajorVersionCheck::CONFIG_PATH, '1', 'store', 'default')]
     public function testExecuteAddsAdminNotificationAndSavesFlag(): void
     {
         $this->createCron()->execute();
@@ -75,6 +77,7 @@ class MajorVersionCheckTest extends TestCase
 
     #[DbIsolation(true)]
     #[ConfigFixture(MajorVersionCheck::CONFIG_PATH, '1', 'default')]
+    #[ConfigFixture(MajorVersionCheck::CONFIG_PATH, '1', 'store', 'default')]
     public function testSecondRunDoesNotDuplicateNotification(): void
     {
         $this->createCron()->execute();
@@ -85,6 +88,7 @@ class MajorVersionCheckTest extends TestCase
 
     #[DbIsolation(true)]
     #[ConfigFixture(MajorVersionCheck::CONFIG_PATH, '0', 'default')]
+    #[ConfigFixture(MajorVersionCheck::CONFIG_PATH, '0', 'store', 'default')]
     public function testDisabledConfigDoesNothing(): void
     {
         $this->createCron()->execute();

@@ -25,7 +25,7 @@ abstract class ScopeConfigValue extends SystemCheck
         $values = $this->getStoreValues($path);
 
         if (empty($values) || $this->hasIdenticalValues($values)) {
-            $value = empty($values) ? $this->scopeConfig->getValue($path) : reset($values);
+            $value = empty($values) ? $this->scopeConfig->getValue($path, ScopeInterface::SCOPE_STORE) : reset($values);
             $this->addCheckResult(
                 $path,
                 $value,

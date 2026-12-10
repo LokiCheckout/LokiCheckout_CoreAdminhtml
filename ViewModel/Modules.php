@@ -19,6 +19,7 @@ use LokiCheckout\Core\Util\Composer\ComposerPackageFactory;
 use LokiCheckout\CoreAdminhtml\ValueObject\Module;
 use LokiCheckout\CoreAdminhtml\ValueObject\ModuleFactory;
 use Throwable;
+use Magento\Store\Model\ScopeInterface;
 
 class Modules implements ArgumentInterface
 {
@@ -139,7 +140,7 @@ class Modules implements ArgumentInterface
             return [];
         }
 
-        if (!$this->scopeConfig->isSetFlag(MajorVersionCheck::CONFIG_PATH)) {
+        if (!$this->scopeConfig->isSetFlag(MajorVersionCheck::CONFIG_PATH, ScopeInterface::SCOPE_STORE)) {
             return [];
         }
 
@@ -172,7 +173,8 @@ class Modules implements ArgumentInterface
     public function showRegistered(): bool
     {
         return (bool)$this->scopeConfig->getValue(
-            'loki_checkout/module_overview/show_registered'
+            'loki_checkout/module_overview/show_registered',
+            ScopeInterface::SCOPE_STORE
         );
     }
 

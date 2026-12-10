@@ -64,12 +64,14 @@ class ModulesTest extends TestCase
     }
 
     #[ConfigFixture('loki_checkout/module_overview/show_registered', '0', 'default')]
+    #[ConfigFixture('loki_checkout/module_overview/show_registered', '0', 'store', 'default')]
     public function testShowRegisteredDisabled(): void
     {
         $this->assertFalse($this->objectManager->create(Modules::class)->showRegistered());
     }
 
     #[ConfigFixture('loki_checkout/module_overview/show_registered', '1', 'default')]
+    #[ConfigFixture('loki_checkout/module_overview/show_registered', '1', 'store', 'default')]
     public function testShowRegisteredEnabled(): void
     {
         $this->assertTrue($this->objectManager->create(Modules::class)->showRegistered());

@@ -35,6 +35,7 @@ class IndexTest extends AbstractBackendController
     }
 
     #[ConfigFixture('loki_checkout/module_overview/show_registered', '0', 'default')]
+    #[ConfigFixture('loki_checkout/module_overview/show_registered', '0', 'store', 'default')]
     public function testPageRenders(): void
     {
         $this->dispatch($this->uri);
@@ -51,6 +52,7 @@ class IndexTest extends AbstractBackendController
     }
 
     #[ConfigFixture('loki_checkout/module_overview/show_registered', '1', 'default')]
+    #[ConfigFixture('loki_checkout/module_overview/show_registered', '1', 'store', 'default')]
     public function testRegisteredColumnIsShownWhenEnabled(): void
     {
         $this->dispatch($this->uri);

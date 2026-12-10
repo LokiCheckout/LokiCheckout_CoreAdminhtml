@@ -9,6 +9,7 @@ use Magento\Framework\App\Config\ScopeConfigInterface;
 use Magento\Framework\FlagManager;
 use Magento\Framework\Module\Manager as ModuleManager;
 use Magento\Framework\Notification\NotifierInterface;
+use Magento\Store\Model\ScopeInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -31,7 +32,7 @@ class MajorVersionCheck
 
     public function execute(): void
     {
-        if (!$this->scopeConfig->isSetFlag(self::CONFIG_PATH)) {
+        if (!$this->scopeConfig->isSetFlag(self::CONFIG_PATH, ScopeInterface::SCOPE_STORE)) {
             return;
         }
 
