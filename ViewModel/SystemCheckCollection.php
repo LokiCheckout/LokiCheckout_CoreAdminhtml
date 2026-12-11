@@ -42,7 +42,7 @@ class SystemCheckCollection implements ArgumentInterface
                 array_push($checkResults, ...$systemCheck->getCheckResultCollection()->get());
             } catch (Throwable $exception) {
                 $this->logger->error('LokiCheckout system check "' . $name . '" failed', ['exception' => $exception]);
-                $checkResults[] = $this->createErrorResult($name, $exception->getMessage());
+                $checkResults[] = $this->createErrorResult($name, (string)__('see the logs for details'));
             }
         }
 

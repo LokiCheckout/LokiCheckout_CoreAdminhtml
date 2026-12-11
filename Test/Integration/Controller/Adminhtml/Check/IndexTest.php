@@ -90,7 +90,8 @@ class IndexTest extends AbstractBackendController
         $body = (string)$response->getBody();
         $this->assertMatchesRegularExpression('/failing_check\s*<\/div>/', $body);
         $this->assertMatchesRegularExpression('/system-check-error">\s*Error\s*</', $body);
-        $this->assertStringContainsString(FailingSystemCheckStub::MESSAGE, $body);
+        $this->assertStringNotContainsString(FailingSystemCheckStub::MESSAGE, $body);
+        $this->assertStringContainsString('see the logs for details', $body);
         $this->assertStringContainsString('customer/address/street_lines', $body);
     }
 }

@@ -67,7 +67,8 @@ class SystemCheckCollectionTest extends TestCase
         $this->assertSame('failing', $checkResults[0]->getLabel());
         $this->assertFalse($checkResults[0]->isValid());
         $this->assertFalse($checkResults[0]->isWarning());
-        $this->assertStringContainsString('Database gone', $checkResults[0]->getRecommendation());
+        $this->assertStringNotContainsString('Database gone', $checkResults[0]->getRecommendation());
+        $this->assertStringContainsString('see the logs', $checkResults[0]->getRecommendation());
         $this->assertSame($valid, $checkResults[1]);
     }
 
