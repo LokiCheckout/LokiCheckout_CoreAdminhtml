@@ -7,7 +7,7 @@ use Magento\Framework\Escaper;
 use LokiCheckout\CoreAdminhtml\ViewModel\SystemCheckCollection;
 use Loki\Components\Factory\ViewModelFactory;
 
-/** @version 1.0.16 */
+/** @version 1.0.17 */
 /** @var Template $block */
 /** @var Escaper $escaper */
 /** @var ViewModelFactory $viewModelFactory */
@@ -41,6 +41,8 @@ $systemCheckCollection = $viewModelFactory->create(SystemCheckCollection::class)
         <tbody>
         <?php foreach ($systemCheckCollection->getCheckResults() as $checkResult): ?>
             <?php $valueClassSuffix = $checkResult->isValid() ? 'notice' : ($checkResult->isWarning() ? 'warning' : 'error'); ?>
+            <?php $value = $checkResult->getValue(); ?>
+            <?php $valueText = is_scalar($value) || $value === null ? (string)$value : (string)json_encode($value); ?>
             <tr>
                 <td>
                     <div class="<?= $escaper->escapeHtml($css('data-grid-cell-content', 'label')) ?>">
@@ -54,8 +56,8 @@ $systemCheckCollection = $viewModelFactory->create(SystemCheckCollection::class)
                     </div>
                 </td>
                 <td>
-                    <div class="<?= $escaper->escapeHtml($css('data-grid-cell-content system-check', 'value')) ?> system-check-<?= $escaper->escapeHtml($valueClassSuffix) ?>">
-                        <?= $escaper->escapeHtml($checkResult->getValue()) ?>
+                    <div class="<?= $escaper->escapeHtmlAttr($css('data-grid-cell-content system-check', 'value')) ?> system-check-<?= $escaper->escapeHtmlAttr($valueClassSuffix) ?>">
+                        <?= $escaper->escapeHtml($valueText) ?>
                     </div>
                 </td>
                 <td>
