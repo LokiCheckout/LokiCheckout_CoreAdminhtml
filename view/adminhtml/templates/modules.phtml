@@ -44,7 +44,7 @@ $majorVersionUpdates = $modulesViewModel->getMajorVersionUpdates();
     <div class="<?= $escaper->escapeHtml($css('admin__data-grid-header-row', 'header-row')) ?>"><?= $escaper->escapeHtml(__ ('%1 modules found', count($modules))) ?></div>
 </div>
 
-<div class="<?= $escaper->escapeHtml($css('admin__data-grid-wrap', 'grid')) ?>">
+<div class="<?= $escaper->escapeHtml($css('loki-module-overview admin__data-grid-wrap', 'grid')) ?>">
     <table class="<?= $escaper->escapeHtml($css('data-grid', 'table')) ?>">
         <thead>
         <tr>
@@ -150,33 +150,3 @@ $majorVersionUpdates = $modulesViewModel->getMajorVersionUpdates();
         </tbody>
     </table>
 </div>
-
-<style>
-    .module-status {
-        padding: 1px 3px 1px 3px;
-    }
-
-    .module-major-warning {
-        margin-top: 4px;
-        color: #ff833b;
-        font-size: 1.2rem;
-    }
-
-    .module-status-error {
-        border: 1px solid #e22626;
-        background: #f9d4d4;
-        color: #e22626;
-    }
-
-    .module-status-warning {
-        border: 1px solid #ff8538;
-        background: #ffe3cd;
-        color: #ff833b;
-    }
-
-    .module-status-notice {
-        border: 1px solid #5b8116;
-        background: #d0e5a9;
-        color: #185b00;
-    }
-</style>
