@@ -11,9 +11,18 @@ const env = (names: string[], fallback: string): string => {
     return fallback;
 };
 
+const requiredEnv = (names: string[]): string => {
+    const value = env(names, '');
+    if (!value) {
+        throw new Error(names.join(' or ') + ' is not set');
+    }
+
+    return value;
+};
+
 export const adminPath = env(['MAGENTO_BACKEND_FRONTNAME', 'ADMIN_PATH'], 'admin');
-export const adminUser = env(['MAGENTO_ADMIN_USER', 'ADMIN_USER'], 'admin@loki-checkout.com');
-export const adminPassword = env(['MAGENTO_ADMIN_PASSWORD', 'ADMIN_PASSWORD'], 'P@ssw0rd1234');
+export const adminUser = (): string => requiredEnv(['MAGENTO_ADMIN_USER', 'ADMIN_USER']);
+export const adminPassword = (): string => requiredEnv(['MAGENTO_ADMIN_PASSWORD', 'ADMIN_PASSWORD']);
 
 /**
  * Apply configuration (Magento config, modules, theme) without redirecting to the checkout
@@ -66,8 +75,8 @@ export class AdminLogin {
 
     async login() {
         await this.page.goto('/' + adminPath);
-        await this.page.locator('#username').fill(adminUser);
-        await this.page.locator('#login').fill(adminPassword);
+        await this.page.locator('#username').fill(adminUser());
+        await this.page.locator('#login').fill(adminPassword());
         await this.page.locator('.action-login').click();
         await expect(this.page.locator('.page-header .admin-user')).toBeVisible();
         await dismissAdminPopups(this.page);
