@@ -1,0 +1,8 @@
+/.ai export-ignore
+/.github export-ignore
+/.playwright export-ignore
+/.yireo-extension-builder.json export-ignore
+/.yireo-extension-checker.json export-ignore
+/MEMORY.md export-ignore
+/Test export-ignore
+/.gitattributes export-ignore
