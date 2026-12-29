@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.17] - 29 December 2026
+### Changed
+- Move admin page styles from inline style blocks to the module LESS file, so the Module Overview and System Check pages work under a strict Content Security Policy.
+- Remove the unneeded `before` attribute from the admin route.
+
+### Fixed
+- Hide exception messages on the System Check page; details are in the logs instead.
+- Use attribute escaping for values printed in HTML attributes in the admin templates.
+- Always pass the store scope when reading configuration values.
+
 ## [1.0.16] - 02 December 2026
 ### Fixed
 - Include modules such as `Vendor_LokiCheckoutFoo` in Module Overview, matching the System Check list.
