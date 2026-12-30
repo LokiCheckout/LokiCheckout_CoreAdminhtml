@@ -30,6 +30,7 @@
         "loki-checkout-category-core"
     ],
     "require-dev": {
+        "giorgiosironi/eris": "^1.0",
         "loki-checkout/magento2-functional-tests": "@dev",
         "loki/magento2-functional-tests": "@dev",
         "magento/module-cron": "^100.4",
