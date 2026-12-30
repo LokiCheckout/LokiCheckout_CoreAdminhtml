@@ -39,9 +39,15 @@ export async function configure(page: Page, config: any): Promise<any> {
         throw new Error('TEST_TOKEN is not set');
     }
 
+    const loginPage = await (await page.request.get('/customer/account/login/')).text();
+    const formKey = loginPage.match(/name="form_key"[^>]*value="([^"]+)"/)?.[1];
+    if (!formKey) {
+        throw new Error('No form key found');
+    }
+
     const response = await page.request.post(
-        '/loki_functional_tests/index/configure?token=' + encodeURIComponent(token),
-        {form: {config: JSON.stringify({...config, modules})}}
+        '/loki_functional_tests/index/configure',
+        {form: {token, form_key: formKey, config: JSON.stringify({...config, modules})}}
     );
 
     const body = await response.text();
