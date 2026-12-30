@@ -25,7 +25,7 @@ export const adminUser = (): string => requiredEnv(['MAGENTO_ADMIN_USER', 'ADMIN
 export const adminPassword = (): string => requiredEnv(['MAGENTO_ADMIN_PASSWORD', 'ADMIN_PASSWORD']);
 
 /**
- * Apply configuration (Magento config, modules, theme) without redirecting to the checkout
+ * Apply configuration (Magento config, modules) without redirecting to the checkout
  */
 export async function configure(page: Page, config: any): Promise<any> {
     const projectName = test.info().project.name;
@@ -64,15 +64,6 @@ export async function configure(page: Page, config: any): Promise<any> {
     }
 
     return data.result ?? {};
-}
-
-/**
- * Configure the environment and skip the current test if the requested theme is not available
- */
-export async function configureWithTheme(page: Page, config: any) {
-    const result = await configure(page, config);
-    const themeErrors: string[] = result.theme?.errors ?? [];
-    test.skip(themeErrors.length > 0, themeErrors.join('; '));
 }
 
 export class AdminLogin {
